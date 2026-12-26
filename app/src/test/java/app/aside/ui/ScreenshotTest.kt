@@ -84,7 +84,7 @@ class ScreenshotTest {
 
     private fun newThread() {
         open()
-        compose.onNodeWithText("Start thread").performClick()
+        compose.onNodeWithContentDescription("Start thread").performClick()
         waitFor("Continue a thread"); shot("new-thread")
         compose.onNodeWithTag("topic").performTextInput("air")
         compose.waitUntilDoesNotExist(hasText("Quit in March?"), 5_000)

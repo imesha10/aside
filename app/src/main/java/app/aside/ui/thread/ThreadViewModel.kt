@@ -257,7 +257,8 @@ class ThreadViewModel(
     override fun onCleared() = saveNow(leaving = true)
 
     private companion object {
-        const val KEY_ID = "threadId"
+        // Not "threadId": Navigation keeps the route's own argument under that name, and it is 0 for a new thread.
+        const val KEY_ID = "createdThreadId"
         const val KEY_TOPIC = "topic"
         const val KEY_COMPOSER = "composer"
         const val SAVE_DELAY = 400L

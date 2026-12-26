@@ -4,6 +4,7 @@ import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.assertTextContains
+import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
@@ -31,12 +32,13 @@ class ThreadFlowTest {
     @get:Rule val compose = createAndroidComposeRule<MainActivity>()
 
     private fun waitFor(text: String) = compose.waitUntilAtLeastOneExists(hasText(text, substring = true), 5_000)
+    private fun waitForHome() = compose.waitUntilAtLeastOneExists(hasContentDescription("Start thread"), 5_000)
     private fun waitGone(text: String) = compose.waitUntilDoesNotExist(hasText(text, substring = true), 5_000)
     private fun back() = compose.onNodeWithContentDescription("Back").performClick()
 
     private fun startThread(topic: String, vararg texts: String) {
-        waitFor("Start thread")
-        compose.onNodeWithText("Start thread").performClick()
+        waitForHome()
+        compose.onNodeWithContentDescription("Start thread").performClick()
         compose.waitUntilAtLeastOneExists(hasTestTag("topic"), 5_000)
         compose.onNodeWithTag("topic").performTextInput(topic)
         compose.onNodeWithTag("topic").performImeAction()
@@ -57,7 +59,7 @@ class ThreadFlowTest {
         waitFor("No threads yet")
         startThread("Airports", "why do I like them", "nobody expects anything")
         back()
-        waitFor("Start thread")
+        waitForHome()
         waitFor("nobody expects anything")
 
         swipeAway("Airports")
@@ -71,7 +73,7 @@ class ThreadFlowTest {
         waitFor("No threads yet")
 
         compose.onNodeWithContentDescription("More options").performClick()
-        compose.onNodeWithText("Archived").performClick()
+        compose.onNode(hasText("Archived") and hasClickAction()).performClick()   // the undo bar says it too
         waitFor("Airports")
         swipeAway("Airports")
         waitFor("Nothing archived")
@@ -96,7 +98,7 @@ class ThreadFlowTest {
         waitFor("No texts yet")
         startThread("")
         back()
-        waitFor("Start thread")
+        waitForHome()
         compose.waitForIdle()
         compose.onAllNodesWithText("Untitled").assertCountEquals(0)
     }
@@ -123,7 +125,7 @@ class ThreadFlowTest {
     @Test fun searchFindsArchivedTexts() {
         startThread("Gate", "needle in here")
         back()
-        waitFor("Start thread")
+        waitForHome()
         swipeAway("Gate")
         waitFor("No threads yet")
         compose.onNodeWithContentDescription("Search").performClick()
@@ -144,7 +146,7 @@ class ThreadFlowTest {
         compose.onNodeWithText("Garden").performClick()
         compose.waitUntilAtLeastOneExists(hasTestTag("composer").and(hasText("also peas")), 5_000)
         back()
-        waitFor("Start thread")
+        waitForHome()
         compose.waitForIdle()
         compose.onAllNodesWithText("Garden").assertCountEquals(1)
         compose.onAllNodesWithText("gar").assertCountEquals(0)

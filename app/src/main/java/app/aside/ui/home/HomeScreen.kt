@@ -100,7 +100,8 @@ fun HomeScreen(
             }
             ExtendedFloatingActionButton(
                 text = { Text("Start thread", style = AsideType.button) },
-                icon = { Icon(painterResource(R.drawable.ic_start_thread), "Start thread".takeIf { !expanded }, Modifier.size(24.dp)) },
+                // Material hides the label from TalkBack, so the icon always carries the name.
+                icon = { Icon(painterResource(R.drawable.ic_start_thread), "Start thread", Modifier.size(24.dp)) },
                 onClick = onNew,
                 expanded = expanded,
                 shape = RoundedCornerShape(16.dp),
