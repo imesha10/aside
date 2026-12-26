@@ -1,0 +1,84 @@
+name: Release
+
+on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - "**.md"
+      - "docs/**"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0   # the version number is the commit count, so full history is required
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: gradle
+
+      - name: Work out the version
+        run: |
+          count=$(git rev-list --count HEAD)
+          {
+            echo "VERSION_CODE=$count"
+            echo "VERSION_NAME=1.0.$count"
+          } >> "$GITHUB_ENV"
+
+      - name: Unpack the signing key
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ASIDE_KEYSTORE_BASE64 }}
+        run: |
+          if [ -z "$KEYSTORE_BASE64" ]; then
+            echo "::error::Secret ASIDE_KEYSTORE_BASE64 is missing. Do not generate a new key here."
+            exit 1
+          fi
+          printf '%s' "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/aside.p12"
+
+      - name: Test and build
+        env:
+          KEYSTORE_PATH: ${{ runner.temp }}/aside.p12
+          KEYSTORE_PASSWORD: ${{ secrets.ASIDE_KEYSTORE_PASSWORD }}
+        run: ./gradlew --no-daemon testDebugUnitTest assembleRelease
+
+      - name: Refuse to ship an APK signed with the wrong key
+        run: |
+          apk="aside-v$VERSION_NAME.apk"
+          cp app/build/outputs/apk/release/app-release.apk "$apk"
+          tool=$(find "$ANDROID_HOME/build-tools" -name apksigner | sort -V | tail -1)
+          actual=$("$tool" verify --print-certs "$apk" | grep -m1 'certificate SHA-256 digest' | awk '{print $NF}')
+          expected=$(tr -d '[:space:]' < signing-cert-sha256.txt)
+          echo "expected $expected"
+          echo "actual   $actual"
+          [ -n "$actual" ] && [ "$actual" = "$expected" ]
+
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag="v$VERSION_NAME"
+          apk="aside-$tag.apk"
+          previous=$(git describe --tags --abbrev=0 2>/dev/null || true)
+          git log --no-merges --pretty='- %s' "${previous:+$previous..}HEAD" | head -40 > notes.md
+          if gh release view "$tag" > /dev/null 2>&1; then
+            gh release upload "$tag" "$apk" --clobber
+          else
+            gh release create "$tag" "$apk" --title "Aside $VERSION_NAME" --notes-file notes.md --target "$GITHUB_SHA" --latest
+          fi
+
+      - name: Remove the signing key
+        if: always()
+        run: rm -f "$RUNNER_TEMP/aside.p12"

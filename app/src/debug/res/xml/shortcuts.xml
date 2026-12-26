@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:shortcutId="new_thread"
+        android:enabled="true"
+        android:icon="@mipmap/ic_shortcut_new_thread"
+        android:shortcutShortLabel="@string/shortcut_new_thread">
+        <intent
+            android:action="app.aside.NEW_THREAD"
+            android:targetClass="app.aside.MainActivity"
+            android:targetPackage="app.aside.thoughts.debug" />
+    </shortcut>
+</shortcuts>
