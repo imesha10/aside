@@ -85,6 +85,16 @@ shot("07-list-dark")
 tap("Airports")
 shot("08-thread-dark")
 
+# Half a sentence must survive the app being killed.
+tap("Text message")
+type_text("half a sentence")
+adb("shell", "input", "keyevent", "3")
+time.sleep(1)
+adb("shell", "am", "force-stop", PKG)
+adb("shell", "am", "start", "-W", "-n", f"{PKG}/app.aside.MainActivity")
+find("Draft: half a sentence")
+shot("09-draft-after-force-stop")
+
 crashes = adb("logcat", "-d", "AndroidRuntime:E", "*:S")
 (OUT / "crashes.txt").write_text(crashes)
 if "FATAL EXCEPTION" in crashes:

@@ -2,6 +2,8 @@
 
 Text yourself. Each topic is a thread, and each thought is a text you can come back to later.
 
+<img src="docs/home.png" width="320" alt="The main list of threads">
+
 ## Install on a Galaxy S23
 
 1. On the phone, open this repo's **Releases** page and download the `.apk`.
