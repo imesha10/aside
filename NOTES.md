@@ -5,7 +5,10 @@
 - Debug and release builds work. Lint: 0 errors.
 - All 59 tests pass, and all 32 screenshots were checked against `docs/design-preview.png` and SPEC 13.3.
 - The release APK asks for no internet permission.
-- Not done yet: the emulator check (`device-check.yml`), the signing key, the first release.
+- The emulator check passes: typing, sending, swipe, undo, dark mode, a draft after a force-stop, menus, back, search.
+- The signing key exists and is in the repo secrets. Never replace it. First release: 1.0.7.
+- `HANDOFF.md` describes the state before the first build. This file is newer.
+- Not checked on a real Galaxy S23: how the swipe and animations feel, Samsung Keyboard, backup through the file picker.
 
 ## Changed from the spec
 
@@ -21,5 +24,5 @@
 
 ## Known differences in screenshots
 
-- Menus show no shadow in the Robolectric pictures. The code sets 3 dp. Check on the emulator.
+- Menus show no shadow in the Robolectric pictures. They do on the emulator.
 - The status bar is missing from the Robolectric pictures.
