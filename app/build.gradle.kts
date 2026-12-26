@@ -7,7 +7,9 @@ plugins {
 
 android {
     namespace = "app.aside"
-    compileSdk = 37
+    compileSdk {
+        version = release(37) { minorApiLevel = 1 }
+    }
 
     defaultConfig {
         applicationId = "app.aside.thoughts"
@@ -57,6 +59,7 @@ android {
             isIncludeAndroidResources = true
             all {
                 it.maxHeapSize = "2g"
+                it.maxParallelForks = 2   // the two slow classes, flow and screenshots, run side by side
                 it.systemProperty("robolectric.pixelCopyRenderMode", "hardware")
                 it.systemProperty("roborazzi.test.record", "true")
             }
