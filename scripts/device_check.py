@@ -97,6 +97,19 @@ adb("shell", "am", "start", "-W", "-n", f"{PKG}/app.aside.MainActivity")
 find("Draft: half a sentence")
 shot("09-draft-after-force-stop")
 
+# Menus, search, and the back gesture, on the real system.
+adb("shell", "cmd", "uimode", "night", "no")
+tap("More options")
+shot("10-menu")
+tap("Settings")
+find("Enter key sends")
+shot("11-settings")
+adb("shell", "input", "swipe", "2", "1200", "700", "1200", "200")  # back gesture from the left edge
+tap("Search")
+type_text("nobody")
+find("Texts")
+shot("12-search")
+
 crashes = adb("logcat", "-d", "AndroidRuntime:E", "*:S")
 (OUT / "crashes.txt").write_text(crashes)
 if "FATAL EXCEPTION" in crashes:
