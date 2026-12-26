@@ -53,6 +53,8 @@ def type_text(text):
     time.sleep(0.6)
 
 
+# The emulator's own launcher often stalls after boot, and its popup would cover the app.
+adb("shell", "settings", "put", "global", "hide_error_dialogs", "1")
 adb("shell", "wm", "size", "1080x2340")
 adb("shell", "wm", "density", "480")
 adb("install", "-r", "app/build/outputs/apk/debug/app-debug.apk")
@@ -99,4 +101,6 @@ crashes = adb("logcat", "-d", "AndroidRuntime:E", "*:S")
 (OUT / "crashes.txt").write_text(crashes)
 if "FATAL EXCEPTION" in crashes:
     sys.exit(crashes)
+if f"ANR in {PKG}" in adb("logcat", "-d", "ActivityManager:E", "*:S"):
+    sys.exit("Aside stopped responding")
 print("Device check passed")
